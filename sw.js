@@ -1,6 +1,6 @@
 // Garde l'appli en mémoire pour qu'elle marche sans internet.
 // Changer VERSION à chaque mise à jour de l'appli.
-const VERSION = 'mots-v5';
+const VERSION = 'mots-v6';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

@@ -112,6 +112,11 @@ h3{font-size:20px;margin:0 0 6px;line-height:1.15}
 .tldays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:13px;color:var(--soft)}
 .tldays b{display:block;font-size:16px;color:var(--ink)}
 .tldays .on{color:var(--blue);font-weight:700}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
+.tog{width:60px;height:34px;border-radius:17px;background:#e5484d;border:0;position:relative;flex:none;transition:background .2s}.tog i{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.tog[aria-checked=true]{background:#1d9a5b}.tog[aria-checked=true] i{left:29px}
+.timeup{position:fixed;inset:0;z-index:30;background:rgba(18,26,51,.92);display:flex;align-items:center;justify-content:center;padding:20px}
+.timeup .tu{background:var(--paper);border-radius:24px;padding:24px;text-align:center;max-width:380px}.timeup h2{margin:6px 0}.timeup p{color:var(--soft)}
 .pigrow{display:flex;align-items:center;gap:14px}.pigrow svg{width:84px;height:68px;flex:none}.pigrow b{display:block;font-size:36px;line-height:1;color:#d6336c}
 .pend{background:var(--sun2);border:2px solid var(--sun);border-radius:14px;padding:10px 12px;margin-top:10px}
 .pend p{margin:0 0 8px;font-weight:600}
@@ -134,6 +139,7 @@ h3{font-size:20px;margin:0 0 6px;line-height:1.15}
 <section id="home" class="wrap">
   <div class="in">
     <div class="bubble" id="hello">Salut !</div>
+    <p class="muted hidden" id="timeLeft" style="margin:8px 0 0"></p>
     <div class="note hidden" id="sampleNote">Mots d'exemple : entre les vrais mots dans l'onglet Parent.</div>
     <div class="card">
       <div class="tlhead"><b id="wkpts">0</b><span>étoiles cette semaine</span><span class="tlnext" id="tlnext"></span></div>
@@ -299,6 +305,14 @@ table.lv{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
       <p class="muted">Dans « Mots à trous », la part du mot déjà écrite baisse chaque jour. Le bouton « Plus facile » permet toujours de revenir en arrière.</p>
       <table class="lv"><thead><tr><th>Jour</th><th>Lettres déjà écrites</th><th>Mot éclair</th></tr></thead><tbody id="lvtab"></tbody></table>
     </div>
+    <div class="card" id="timeCard">
+      <h3>Durée d'utilisation</h3>
+      <div class="swrow"><span>Limiter le temps d'écran chaque jour</span><button class="tog" id="tTog" role="switch" aria-checked="false" aria-label="Limiter le temps d'écran"><i></i></button></div>
+      <div id="tOptsBox"><div class="row" id="tOpts"></div>
+      <p class="muted" id="tUsed"></p>
+      <div class="row"><button class="btn alt sm" id="tPlus">+5 min pour aujourd'hui</button><button class="btn alt sm" id="tZero">Remettre le compteur à zéro</button></div></div>
+      <p class="muted">Le temps compte quand l'appli est ouverte (sauf dans l'espace parent) et repart à zéro chaque jour. Quand il est écoulé, l'appli se met en pause jusqu'au lendemain.</p>
+    </div>
     <div class="card" id="tireCard">
       <h3>Tirelire</h3>
       <div class="pigrow"><svg viewBox="0 0 64 52" aria-hidden="true"><ellipse cx="32" cy="30" rx="24" ry="17" fill="#ff9ec4"/><path d="M16 18 l-2 -10 9 6z" fill="#ff7fb0"/><ellipse cx="54" cy="30" rx="6" ry="7" fill="#ff7fb0"/><circle cx="53" cy="28" r="1.4" fill="#b8406e"/><circle cx="55.5" cy="32" r="1.4" fill="#b8406e"/><circle cx="44" cy="24" r="2.4" fill="#3b2a20"/><rect x="24" y="12" width="14" height="3.5" rx="1.7" fill="#b8406e"/><rect x="16" y="42" width="7" height="9" rx="3" fill="#ff7fb0"/><rect x="38" y="42" width="7" height="9" rx="3" fill="#ff7fb0"/><path d="M8 28 q-6 -2 -4 -8" stroke="#ff7fb0" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="31" cy="6" r="5" fill="#ffc93c" stroke="#c99a1d" stroke-width="1.5"/></svg><div><b id="pigPar">0 €</b><span>dans la tirelire</span></div></div>
@@ -312,10 +326,13 @@ table.lv{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
     </div>
     <div class="card" id="cloudCard">
       <h3>Sauvegarde en ligne</h3>
-      <p class="muted">Connecte-toi avec ton compte (le même que l'appli Patrimoine). Ensuite tout s'enregistre en ligne tout seul, à chaque étoile gagnée : rien n'est perdu, même en changeant de téléphone.</p>
+      <p class="muted">Crée ton compte parent (ou connecte-toi). Ensuite tout s'enregistre en ligne tout seul, à chaque étoile gagnée : rien n'est perdu, même en changeant de téléphone.</p>
       <div id="cloudOut">
+        <div class="row" style="margin-top:4px"><button class="chip on" id="cModeL">J'ai déjà un compte</button><button class="chip" id="cModeS">Créer un compte</button></div>
         <div class="two"><label for="cEmail">E-mail</label><input class="inp" id="cEmail" type="email" autocomplete="username" autocapitalize="off"></div>
         <div class="two"><label for="cPass">Mot de passe</label><input class="inp" id="cPass" type="password" autocomplete="current-password"></div>
+        <div class="two hidden" id="cPass2Row"><label for="cPass2">Encore une fois</label><input class="inp" id="cPass2" type="password" autocomplete="new-password"></div>
+        <p class="muted hidden" id="cSignHelp">6 caractères minimum. Tu recevras un e-mail de confirmation (regarde aussi dans les indésirables).</p>
         <div class="row"><button class="btn" id="cLogin">Se connecter</button></div>
       </div>
       <div id="cloudIn" class="hidden">
@@ -429,6 +446,10 @@ table.lv{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
 <div class="kb hidden" id="kb"></div>
 <div class="burst" id="burst"></div>
 <div id="toastBox"></div>
+<div id="timeUp" class="timeup hidden" role="dialog" aria-modal="true" aria-labelledby="tuT"><div class="tu">
+  <svg viewBox="0 0 100 100" width="130" height="130" aria-hidden="true"><path d="M22 40 L28 14 L40 30 Z" fill="#8a5a2b"/><path d="M78 40 L72 14 L60 30 Z" fill="#8a5a2b"/><ellipse cx="50" cy="58" rx="32" ry="36" fill="#a86d37"/><ellipse cx="50" cy="68" rx="20" ry="22" fill="#f3d9b1"/><path d="M28 42 q9 7 18 0 M54 42 q9 7 18 0" stroke="#18213f" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M45 52 L55 52 L50 60 Z" fill="#ffc93c"/><text x="76" y="22" font-family="Fredoka" font-weight="700" font-size="14" fill="#7ea2ff">z</text><text x="84" y="12" font-family="Fredoka" font-weight="700" font-size="11" fill="#7ea2ff">z</text></svg>
+  <h2 id="tuT">C'est l'heure de la pause !</h2><p>Tu as bien travaillé aujourd'hui. Les animaux t'attendent demain !</p>
+  <button class="btn alt" id="tuParent">Espace parent</button></div></div>
 
 <script>
 {
@@ -454,7 +475,7 @@ const mem={};
 const st={get(k,d){try{const v=localStorage.getItem('dictee_'+k);if(v!=null)return JSON.parse(v)}catch(e){}return k in mem?mem[k]:d},
   set(k,v){mem[k]=v;try{localStorage.setItem('dictee_'+k,JSON.stringify(v))}catch(e){}if(!booting&&!applying&&KEYS.includes(k)){try{localStorage.setItem('dictee__maj',String(Date.now()))}catch(e){}if(typeof cloudLater==='function')cloudLater()}}};
 let booting=true,applying=false;
-const KEYS=['mots','date','semaines','jours','depense','objets','equipe','leo','badges','flags','cadeaux','adj','stats','bonus','pin','animaux','animal','noms','tirelire'];
+const KEYS=['mots','date','semaines','jours','depense','objets','equipe','leo','badges','flags','cadeaux','adj','stats','bonus','pin','animaux','animal','noms','tirelire','ecranCfg'];
 
 /* dates */
 const pad=n=>String(n).padStart(2,'0');
@@ -563,7 +584,7 @@ B('leo','petit','Il grandit !','Tes bébés animaux deviennent petits','#f2b84b'
 B('leo','grand','Il a bien grandi','Tes animaux deviennent jeunes','#e08a1e','star',C=>C.all>=STAGES[2].min);
 B('leo','adopt2','Nouvel ami','Adopter un deuxième animal','#06d6a0','heart',C=>C.nAnim>=2);
 B('leo','adopt5','Petit zoo','Avoir 5 animaux','#118ab2',null,C=>C.nAnim>=5,{t:5});
-B('leo','zoo','Gardien du zoo','Adopter les 9 animaux','#e0245e','crown',C=>C.nAnim>=ANIMALS.length);
+B('leo','zoo','Gardien du zoo','Adopter tous les animaux','#e0245e','crown',C=>C.nAnim>=ANIMALS.length);
 B('leo','adulte','Roi de la savane','Tes animaux deviennent grands','#b5651d','crown',C=>C.all>=STAGES[3].min);
 function medal(b,got){const c=got?b.c:'#c9d0e0';const t=b.t!=null?String(b.t):'';const fs=t.length<=2?19:t.length===3?15:12;
   const inner=!got?'<text x="24" y="41" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#fff">?</text>':t?`<text x="24" y="${34+fs*.36}" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="${fs}" fill="#fff">${esc(t)}</text>`:`<g transform="translate(13 23) scale(.92)" fill="#fff">${GL[b.g]}</g>`;
@@ -597,7 +618,7 @@ function burst(){const b=$('#burst');b.innerHTML=[...Array(10)].map((_,i)=>{cons
 
 /* navigation */
 function show(id){if(id!=='parent')parentOpen=false;for(const s of ['home','shop','badges','parent','game','end','lock'])$('#'+s).classList.toggle('hidden',s!==id);$('#kb').classList.add('hidden');
-  $('#nav').classList.toggle('hidden',id==='game'||id==='end');for(const b of $('#nav').children)b.classList.toggle('on',b.dataset.p===(id==='lock'?'parent':id));window.scrollTo(0,0);paintHeader()}
+  $('#nav').classList.toggle('hidden',id==='game'||id==='end');for(const b of $('#nav').children)b.classList.toggle('on',b.dataset.p===(id==='lock'?'parent':id));window.scrollTo(0,0);paintHeader();if(typeof tCheck==='function')tCheck()}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p;({home,shop:shopPage,badges:badgePage,parent:askPin})[p]()});
 function paintHeader(){$('#todayStars').textContent=dayPts(today);$('#todayMax').textContent='sur '+dayMax()+" aujourd'hui"}
 
@@ -775,11 +796,11 @@ const wheel=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#18213f"/><circ
 const FEL=['leopard','jaguar','panthere'];
 const ITEMS=[
  /* nourriture : se mange, on peut en racheter */
- {id:'biberon',for:['leopard','jaguar','panthere','lapin','singe','croco','dino','dragon'],s:'nourriture',slot:'repas',conso:1,n:'Un biberon de lait',p:10,v:'<rect x="36" y="34" width="28" height="58" rx="10" fill="#f4f6fb" stroke="#9aa8c7" stroke-width="3"/><rect x="38" y="52" width="24" height="38" rx="8" fill="#fff"/><rect x="34" y="26" width="32" height="10" rx="3" fill="#7ec8f2"/><path d="M42 26 q8 -26 16 0z" fill="#f4c27a"/><path d="M42 62 h8 M42 72 h8" stroke="#9aa8c7" stroke-width="2"/>'},
+ {id:'biberon',for:['leopard','jaguar','panthere','lapin','singe','croco','dino','dragon','aigle'],s:'nourriture',slot:'repas',conso:1,n:'Un biberon de lait',p:10,v:'<rect x="36" y="34" width="28" height="58" rx="10" fill="#f4f6fb" stroke="#9aa8c7" stroke-width="3"/><rect x="38" y="52" width="24" height="38" rx="8" fill="#fff"/><rect x="34" y="26" width="32" height="10" rx="3" fill="#7ec8f2"/><path d="M42 26 q8 -26 16 0z" fill="#f4c27a"/><path d="M42 62 h8 M42 72 h8" stroke="#9aa8c7" stroke-width="2"/>'},
  {id:'croquettes',for:FEL,s:'nourriture',slot:'repas',conso:1,n:'Gamelle de croquettes',p:15,v:'<path d="M8 58 h84 l-10 30 h-64z" fill="#e5484d"/><ellipse cx="50" cy="58" rx="42" ry="9" fill="#b8262b"/>'+[[30,54],[42,50],[56,52],[68,55],[48,57],[36,58],[62,58]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#a0612d"/>`).join('')},
- {id:'poisson',for:['leopard','jaguar','panthere','croco','dragon'],s:'nourriture',slot:'repas',conso:1,n:'Un poisson',p:20,v:'<path d="M14 50 q30 -30 62 0 q-32 30 -62 0z" fill="#5fa8d3"/><path d="M74 50 l20 -16 v32z" fill="#3d7fb0"/><circle cx="28" cy="46" r="4" fill="#18213f"/><path d="M44 40 q6 10 0 20" stroke="#3d7fb0" stroke-width="3" fill="none"/>'},
- {id:'poulet',for:['leopard','jaguar','panthere','croco','dino','dragon'],s:'nourriture',slot:'repas',conso:1,n:'Une cuisse de poulet',p:25,v:'<ellipse cx="40" cy="44" rx="30" ry="24" fill="#c97a2b" transform="rotate(-20 40 44)"/><path d="M58 58 l20 20" stroke="#f4efe6" stroke-width="10" stroke-linecap="round"/><circle cx="82" cy="78" r="7" fill="#f4efe6"/><circle cx="76" cy="84" r="7" fill="#f4efe6"/>'},
- {id:'steak',for:['leopard','jaguar','panthere','croco','dino'],s:'nourriture',slot:'repas',conso:1,n:'Un gros steak',p:30,v:'<path d="M14 54 q0 -30 40 -30 q36 0 32 28 q-4 30 -40 28 q-32 -2 -32 -26z" fill="#c0392b"/><path d="M30 44 q14 -8 28 4 q10 8 22 0" stroke="#f5c6b8" stroke-width="5" fill="none"/><circle cx="66" cy="58" r="7" fill="#f5e3dc"/>'},
+ {id:'poisson',for:['leopard','jaguar','panthere','croco','dragon','aigle'],s:'nourriture',slot:'repas',conso:1,n:'Un poisson',p:20,v:'<path d="M14 50 q30 -30 62 0 q-32 30 -62 0z" fill="#5fa8d3"/><path d="M74 50 l20 -16 v32z" fill="#3d7fb0"/><circle cx="28" cy="46" r="4" fill="#18213f"/><path d="M44 40 q6 10 0 20" stroke="#3d7fb0" stroke-width="3" fill="none"/>'},
+ {id:'poulet',for:['leopard','jaguar','panthere','croco','dino','dragon','aigle'],s:'nourriture',slot:'repas',conso:1,n:'Une cuisse de poulet',p:25,v:'<ellipse cx="40" cy="44" rx="30" ry="24" fill="#c97a2b" transform="rotate(-20 40 44)"/><path d="M58 58 l20 20" stroke="#f4efe6" stroke-width="10" stroke-linecap="round"/><circle cx="82" cy="78" r="7" fill="#f4efe6"/><circle cx="76" cy="84" r="7" fill="#f4efe6"/>'},
+ {id:'steak',for:['leopard','jaguar','panthere','croco','dino','aigle'],s:'nourriture',slot:'repas',conso:1,n:'Un gros steak',p:30,v:'<path d="M14 54 q0 -30 40 -30 q36 0 32 28 q-4 30 -40 28 q-32 -2 -32 -26z" fill="#c0392b"/><path d="M30 44 q14 -8 28 4 q10 8 22 0" stroke="#f5c6b8" stroke-width="5" fill="none"/><circle cx="66" cy="58" r="7" fill="#f5e3dc"/>'},
  {id:'gateau',for:['leopard','jaguar','panthere','lapin','singe','dino','dragon'],s:'nourriture',slot:'repas',conso:1,n:'Un gâteau d\'anniversaire',p:40,v:'<rect x="16" y="50" width="68" height="40" rx="6" fill="#ff9ecb"/><path d="M16 58 q11 10 22 0 q11 10 24 0 q11 10 22 0 v-6 h-68z" fill="#fff"/><rect x="47" y="28" width="6" height="22" fill="#7ec8f2"/><path d="M50 14 q8 8 0 14 q-8 -6 0 -14z" fill="#ffb703"/><circle cx="32" cy="72" r="4" fill="#e5484d"/><circle cx="68" cy="72" r="4" fill="#1f4fd1"/>'},
  /* jouets (pour chien !) */
  {id:'tennis',s:'jouets',slot:'jouet',n:'Une balle de tennis',p:20,v:'<circle cx="50" cy="56" r="32" fill="#d4e84a"/><path d="M22 40 q22 16 0 34 M78 40 q-22 16 0 34" stroke="#fff" stroke-width="5" fill="none"/>'},
@@ -805,7 +826,7 @@ const ITEMS=[
  {id:'panier',for:['leopard','jaguar','panthere','lapin','singe'],s:'maison',slot:'tapis',n:'Un panier douillet',p:70,v:'<ellipse cx="50" cy="62" rx="44" ry="20" fill="#b5651d"/><ellipse cx="50" cy="56" rx="36" ry="13" fill="#fbe6b8"/><path d="M10 60 q40 20 80 0" stroke="#8a4b14" stroke-width="3" fill="none"/>',sc:'<ellipse cx="200" cy="228" rx="78" ry="20" fill="#b5651d"/><ellipse cx="200" cy="222" rx="66" ry="12" fill="#fbe6b8"/><path d="M124 226 q76 26 152 0" stroke="#8a4b14" stroke-width="3" fill="none"/>'},
  {id:'grillage',for:['leopard','jaguar','panthere','lapin'],s:'maison',slot:'cloture',n:'Un grillage',p:80,v:'<rect x="6" y="26" width="88" height="62" fill="url(#meshI)" stroke="#8a939e" stroke-width="3"/><rect x="4" y="20" width="6" height="70" fill="#8a939e"/><rect x="90" y="20" width="6" height="70" fill="#8a939e"/>',sc:'<rect x="0" y="160" width="400" height="66" fill="url(#mesh)"/><path d="M0 160 H400" stroke="#8a939e" stroke-width="3"/>'+[20,120,220,320].map(x=>`<rect x="${x}" y="152" width="7" height="76" fill="#8a939e"/>`).join('')},
  {id:'barriere',for:['leopard','jaguar','panthere','lapin','croco'],s:'maison',slot:'cloture',n:'Une barrière en bois',p:100,v:'<path d="M4 48 h92 M4 72 h92" stroke="#c9884a" stroke-width="8"/>'+[12,32,52,72,88].map(x=>`<path d="M${x-6} 90 V32 l6 -8 l6 8 V90z" fill="#fff4e0" stroke="#c9884a" stroke-width="2"/>`).join(''),sc:'<path d="M0 188 h400 M0 212 h400" stroke="#c9884a" stroke-width="8"/>'+[...Array(14)].map((_,i)=>`<path d="M${i*30+4} 228 V172 l8 -10 l8 10 V228z" fill="#fff4e0" stroke="#c9884a" stroke-width="2"/>`).join('')},
- {id:'arbre',for:['leopard','jaguar','panthere','lapin','singe','dino'],s:'maison',slot:'arbre',n:'Un arbre',p:90,v:'<rect x="44" y="52" width="12" height="44" rx="4" fill="#8a5a2b"/><circle cx="50" cy="36" r="26" fill="#3bb273"/><circle cx="32" cy="50" r="16" fill="#2f9e5f"/><circle cx="68" cy="50" r="16" fill="#2f9e5f"/><circle cx="58" cy="28" r="5" fill="#e5484d"/><circle cx="38" cy="40" r="5" fill="#e5484d"/>'},
+ {id:'arbre',for:['leopard','jaguar','panthere','lapin','singe','dino','aigle'],s:'maison',slot:'arbre',n:'Un arbre',p:90,v:'<rect x="44" y="52" width="12" height="44" rx="4" fill="#8a5a2b"/><circle cx="50" cy="36" r="26" fill="#3bb273"/><circle cx="32" cy="50" r="16" fill="#2f9e5f"/><circle cx="68" cy="50" r="16" fill="#2f9e5f"/><circle cx="58" cy="28" r="5" fill="#e5484d"/><circle cx="38" cy="40" r="5" fill="#e5484d"/>'},
  {id:'palmier',for:['leopard','jaguar','panthere','singe','croco','dino'],s:'maison',slot:'arbre',n:'Un palmier',p:140,v:'<path d="M50 96 q-6 -40 4 -66" stroke="#a86d37" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M54 30 q-24 -18 -44 2 q22 -8 44 -2z M54 30 q24 -20 42 4 q-22 -10 -42 -4z M54 30 q-6 -26 -28 -28 q18 10 28 28z M54 30 q10 -24 32 -22 q-20 6 -32 22z" fill="#2f9e5f"/><circle cx="50" cy="34" r="5" fill="#8a5a2b"/><circle cx="58" cy="36" r="5" fill="#8a5a2b"/>'},
  {id:'niche',for:['leopard','jaguar','panthere'],s:'maison',slot:'niche',n:'Une niche en bois',p:120,v:'<rect x="14" y="44" width="72" height="52" fill="#c9884a"/><path d="M6 48 L50 10 L94 48z" fill="#e5484d"/><path d="M36 96 v-22 a14 14 0 0 1 28 0 v22z" fill="#3b2a20"/><rect x="40" y="50" width="20" height="9" rx="2" fill="#fff4e0"/>'},
  {id:'chateau',for:['leopard','jaguar','panthere','dragon'],s:'maison',slot:'niche',n:'Une niche château',p:300,v:'<rect x="18" y="40" width="64" height="56" fill="#b8c2d6"/><rect x="8" y="28" width="20" height="68" fill="#9aa8c7"/><rect x="72" y="28" width="20" height="68" fill="#9aa8c7"/><path d="M8 28 h4v-6h4v6h4v-6h4v6h4 M72 28 h4v-6h4v6h4v-6h4v6h4" stroke="#9aa8c7" stroke-width="3" fill="none"/><path d="M38 96 v-22 a12 12 0 0 1 24 0 v22z" fill="#3b2a20"/><path d="M50 40 V12" stroke="#18213f" stroke-width="2"/><path d="M50 12 l16 5 -16 5z" fill="#e5484d"/><rect x="14" y="44" width="8" height="10" fill="#3b2a20"/><rect x="78" y="44" width="8" height="10" fill="#3b2a20"/>'},
@@ -822,7 +843,7 @@ const ITEMS=[
  {id:'guimauve',s:'nourriture',slot:'repas',conso:1,for:['dragon'],n:'Une guimauve grillée',p:20,v:'<path d="M50 96 V40" stroke="#8a5a2b" stroke-width="4"/><rect x="34" y="16" width="32" height="26" rx="10" fill="#fff1e6" stroke="#e8c9a8" stroke-width="3"/><rect x="34" y="16" width="32" height="10" rx="5" fill="#d9a066"/>'},
  {id:'chocolat',s:'nourriture',slot:'repas',conso:1,for:['dragon'],n:'Une pièce en chocolat',p:25,v:'<circle cx="50" cy="54" r="34" fill="#ffc93c" stroke="#c99a1d" stroke-width="4"/><circle cx="50" cy="54" r="24" fill="none" stroke="#c99a1d" stroke-width="3"/><path d="M50 40 l4 9 h10 l-8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 h10z" fill="#c99a1d"/>'},
  {id:'paillettes',s:'nourriture',slot:'repas',conso:1,for:['poisson'],n:'Des paillettes',p:10,v:'<rect x="28" y="30" width="44" height="60" rx="6" fill="#3a86ff"/><rect x="34" y="20" width="32" height="12" rx="3" fill="#e5484d"/><path d="M40 56 q10 -10 20 0 q-10 10 -20 0z" fill="#ffb703"/><circle cx="20" cy="30" r="3" fill="#ffb703"/><circle cx="82" cy="40" r="3" fill="#e5484d"/><circle cx="16" cy="50" r="2.5" fill="#06d6a0"/>'},
- {id:'vers',s:'nourriture',slot:'repas',conso:1,for:['poisson'],n:'Des petits vers',p:15,v:'<path d="M14 70 q12 -20 24 0 q12 20 24 0 q12 -20 24 0" stroke="#ff8fab" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="85" cy="68" r="2" fill="#3b2a20"/>'},
+ {id:'vers',s:'nourriture',slot:'repas',conso:1,for:['poisson','aigle'],n:'Des petits vers',p:15,v:'<path d="M14 70 q12 -20 24 0 q12 20 24 0 q12 -20 24 0" stroke="#ff8fab" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="85" cy="68" r="2" fill="#3b2a20"/>'},
  {id:'crevette',s:'nourriture',slot:'repas',conso:1,for:['poisson','croco'],n:'Une crevette',p:20,v:'<path d="M70 30 q-46 -6 -50 36 q20 -4 30 6 q20 -22 20 -42z" fill="#ff8a65"/><path d="M30 64 l-14 14 l18 -4z" fill="#ff8a65"/><path d="M44 36 q6 10 2 22 M56 34 q6 10 2 20" stroke="#e5674a" stroke-width="3" fill="none"/><circle cx="66" cy="36" r="3" fill="#3b2a20"/><path d="M70 30 q14 -16 22 -10 M70 32 q16 -8 20 2" stroke="#e5674a" stroke-width="2" fill="none"/>'},
  /* maisons des autres animaux */
  {id:'clapier',s:'maison',slot:'niche',for:['lapin'],n:'Un clapier',p:100,v:'<rect x="8" y="42" width="84" height="50" fill="#c9884a"/><path d="M2 46 L50 14 L98 46z" fill="#3bb273"/><rect x="16" y="52" width="42" height="32" fill="#f4f6fb" stroke="#8a5a2b" stroke-width="3"/><path d="M26 52 v32 M36 52 v32 M46 52 v32 M16 68 h42" stroke="#9aa3ad" stroke-width="2"/><path d="M66 92 v-20 a10 10 0 0 1 20 0 v20z" fill="#3b2a20"/>'},
@@ -831,15 +852,16 @@ const ITEMS=[
  {id:'liane',s:'maison',slot:'arbre',for:['singe'],n:'Un arbre à lianes',p:90,v:'<rect x="42" y="46" width="16" height="50" rx="5" fill="#7a4a26"/><circle cx="50" cy="30" r="28" fill="#2f9e5f"/><circle cx="26" cy="40" r="16" fill="#3bb273"/><circle cx="74" cy="40" r="16" fill="#3bb273"/><path d="M24 50 q-4 20 4 36 M76 50 q6 18 -2 34 M60 54 q4 14 0 26" stroke="#5fa83c" stroke-width="3" fill="none"/><circle cx="28" cy="86" r="3" fill="#ffc93c"/>'},
  {id:'cage',s:'maison',slot:'cloture',for:['singe'],n:'Une grande cage',p:80,v:'<rect x="8" y="16" width="84" height="76" rx="6" fill="none" stroke="#9aa3ad" stroke-width="5"/><path d="M24 16 v76 M40 16 v76 M56 16 v76 M72 16 v76" stroke="#9aa3ad" stroke-width="4"/><path d="M8 16 q42 -16 84 0" stroke="#9aa3ad" stroke-width="5" fill="none"/>',sc:'<path d="M0 150 H400" stroke="#8a939e" stroke-width="5"/>'+[...Array(21)].map((_,i)=>`<path d="M${i*20} 150 V228" stroke="#9aa3ad" stroke-width="4"/>`).join('')},
  {id:'mare',s:'maison',slot:'tapis',for:['croco'],n:'Une mare',p:90,v:'<ellipse cx="50" cy="60" rx="46" ry="22" fill="#5fb3e8"/><ellipse cx="40" cy="56" rx="20" ry="6" fill="#bfe6ff" opacity=".6"/><ellipse cx="74" cy="66" rx="9" ry="5" fill="#3bb273"/><circle cx="76" cy="62" r="3" fill="#ff8fab"/>',sc:'<ellipse cx="200" cy="232" rx="120" ry="18" fill="#5fb3e8"/><ellipse cx="170" cy="230" rx="40" ry="5" fill="#bfe6ff" opacity=".6"/><ellipse cx="300" cy="236" rx="14" ry="6" fill="#3bb273"/><circle cx="303" cy="232" r="4" fill="#ff8fab"/>'},
- {id:'rochers',s:'maison',slot:'niche',for:['croco','dino'],n:'De gros rochers',p:80,v:'<path d="M6 96 q4 -40 34 -44 q30 -2 34 44z" fill="#9aa5b1"/><path d="M50 96 q4 -30 26 -32 q20 0 20 32z" fill="#7d8794"/><path d="M20 70 q10 -8 20 -6" stroke="#c9d0e0" stroke-width="3" fill="none"/>'},
+ {id:'rochers',s:'maison',slot:'niche',for:['croco','dino','aigle'],n:'De gros rochers',p:80,v:'<path d="M6 96 q4 -40 34 -44 q30 -2 34 44z" fill="#9aa5b1"/><path d="M50 96 q4 -30 26 -32 q20 0 20 32z" fill="#7d8794"/><path d="M20 70 q10 -8 20 -6" stroke="#c9d0e0" stroke-width="3" fill="none"/>'},
  {id:'roseaux',s:'maison',slot:'arbre',for:['croco'],n:'Des roseaux',p:60,v:'<path d="M30 98 V40 M44 98 V28 M58 98 V36 M72 98 V46" stroke="#5fa83c" stroke-width="4"/><rect x="26" y="30" width="8" height="20" rx="4" fill="#8a5a2b"/><rect x="40" y="18" width="8" height="20" rx="4" fill="#8a5a2b"/><rect x="54" y="26" width="8" height="20" rx="4" fill="#8a5a2b"/><path d="M30 80 q-16 -10 -18 -24 M58 76 q20 -8 24 -22" stroke="#3bb273" stroke-width="4" fill="none"/>'},
  {id:'volcan',s:'maison',slot:'arbre',for:['dino','dragon'],n:'Un volcan',p:250,v:'<path d="M4 98 L38 30 h24 L96 98z" fill="#8d6e63"/><path d="M38 30 h24 l-4 10 q-8 6 -16 0z" fill="#ff5a1f"/><path d="M46 36 q-6 20 2 30 q4 -14 6 -30z" fill="#ffb703"/><circle cx="44" cy="18" r="8" fill="#d9d9d9"/><circle cx="56" cy="12" r="10" fill="#e8e8e8"/><circle cx="66" cy="4" r="7" fill="#f2f2f2"/>'},
  {id:'fougere',s:'maison',slot:'niche',for:['dino'],n:'Des fougères géantes',p:90,v:'<path d="M50 98 q-10 -40 -40 -60 M50 98 q0 -50 0 -80 M50 98 q10 -40 40 -60 M50 98 q-20 -20 -44 -24 M50 98 q20 -20 44 -24" stroke="#2f9e5f" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M20 46 l6 -6 M30 58 l6 -6 M80 46 l-6 -6 M70 58 l-6 -6 M46 34 h8 M46 50 h8" stroke="#3bb273" stroke-width="5" stroke-linecap="round"/>'},
- {id:'nid',s:'maison',slot:'tapis',for:['dino','dragon'],n:'Un nid',p:70,v:'<ellipse cx="50" cy="66" rx="44" ry="20" fill="#a86d37"/><path d="M10 62 q40 16 80 0 M14 70 q36 14 72 0" stroke="#7a4a26" stroke-width="3" fill="none"/><ellipse cx="38" cy="50" rx="10" ry="13" fill="#fff4e0"/><ellipse cx="60" cy="50" rx="10" ry="13" fill="#d4f0ff"/><circle cx="58" cy="46" r="2" fill="#7ec8f2"/>',sc:'<ellipse cx="200" cy="228" rx="84" ry="16" fill="#a86d37"/><path d="M120 224 q80 24 160 0 M128 232 q72 18 144 0" stroke="#7a4a26" stroke-width="3" fill="none"/><ellipse cx="128" cy="214" rx="9" ry="12" fill="#fff4e0"/><ellipse cx="272" cy="214" rx="9" ry="12" fill="#d4f0ff"/>'},
+ {id:'nid',s:'maison',slot:'tapis',for:['dino','dragon','aigle'],n:'Un nid',p:70,v:'<ellipse cx="50" cy="66" rx="44" ry="20" fill="#a86d37"/><path d="M10 62 q40 16 80 0 M14 70 q36 14 72 0" stroke="#7a4a26" stroke-width="3" fill="none"/><ellipse cx="38" cy="50" rx="10" ry="13" fill="#fff4e0"/><ellipse cx="60" cy="50" rx="10" ry="13" fill="#d4f0ff"/><circle cx="58" cy="46" r="2" fill="#7ec8f2"/>',sc:'<ellipse cx="200" cy="228" rx="84" ry="16" fill="#a86d37"/><path d="M120 224 q80 24 160 0 M128 232 q72 18 144 0" stroke="#7a4a26" stroke-width="3" fill="none"/><ellipse cx="128" cy="214" rx="9" ry="12" fill="#fff4e0"/><ellipse cx="272" cy="214" rx="9" ry="12" fill="#d4f0ff"/>'},
  {id:'enclos',s:'maison',slot:'cloture',for:['dino'],n:'Un grand enclos en rondins',p:150,v:'<path d="M4 46 h92 M4 70 h92" stroke="#7a4a26" stroke-width="8"/>'+[14,38,62,86].map(x=>`<rect x="${x-6}" y="14" width="12" height="82" rx="5" fill="#a86d37"/>`).join(''),sc:'<path d="M0 176 h400 M0 204 h400" stroke="#7a4a26" stroke-width="9"/>'+[...Array(9)].map((_,i)=>`<rect x="${i*50+6}" y="140" width="16" height="88" rx="6" fill="#a86d37"/>`).join('')},
  {id:'tresor',s:'maison',slot:'tapis',for:['dragon'],n:'Un tas d\'or',p:200,v:'<path d="M6 90 q44 -60 88 0z" fill="#ffc93c"/>'+[[30,74],[50,60],[68,76],[42,84],[60,86]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="4" fill="#ffe08a" stroke="#c99a1d" stroke-width="2"/>`).join('')+'<path d="M46 48 l4 -8 4 8 -4 4z" fill="#e5484d"/>',sc:'<path d="M100 236 q100 -46 200 0z" fill="#ffc93c"/>'+[[130,226],[160,216],[240,216],[270,226],[200,212],[180,228],[222,228]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="9" ry="4" fill="#ffe08a" stroke="#c99a1d" stroke-width="2"/>`).join('')},
- {id:'montagne',s:'maison',slot:'arbre',for:['dragon'],n:'Une montagne enneigée',p:150,v:'<path d="M2 98 L50 10 L98 98z" fill="#7d8794"/><path d="M50 10 L36 36 l8 -4 6 8 6 -8 8 4z" fill="#fff"/><path d="M60 98 L80 60 L98 98z" fill="#9aa5b1"/>'},
+ {id:'montagne',s:'maison',slot:'arbre',for:['dragon','aigle'],n:'Une montagne enneigée',p:150,v:'<path d="M2 98 L50 10 L98 98z" fill="#7d8794"/><path d="M50 10 L36 36 l8 -4 6 8 6 -8 8 4z" fill="#fff"/><path d="M60 98 L80 60 L98 98z" fill="#9aa5b1"/>'},
  {id:'donjon',s:'maison',slot:'cloture',for:['dragon'],n:'Un mur de donjon',p:120,v:'<rect x="4" y="34" width="92" height="62" fill="#9aa5b1"/><path d="M4 34 v-10 h14 v10 h12 v-10 h14 v10 h12 v-10 h14 v10 h12 v-10 h10 v10" fill="#9aa5b1"/><path d="M4 54 h92 M4 74 h92 M26 34 v20 M56 34 v20 M86 34 v20 M40 54 v20 M70 54 v20 M18 74 v22 M50 74 v22 M80 74 v22" stroke="#7d8794" stroke-width="2"/>',sc:'<rect x="0" y="170" width="400" height="58" fill="#9aa5b1"/>'+[...Array(20)].map((_,i)=>i%2?'':`<rect x="${i*20}" y="158" width="20" height="14" fill="#9aa5b1"/>`).join('')+'<path d="M0 190 h400 M0 210 h400" stroke="#7d8794" stroke-width="2"/>'},
+ {id:'perchoir',s:'maison',slot:'niche',for:['aigle'],n:'Un perchoir',p:80,v:'<rect x="46" y="30" width="8" height="66" fill="#8a5a2b"/><rect x="14" y="26" width="72" height="8" rx="4" fill="#a86d37"/><rect x="30" y="90" width="40" height="8" rx="3" fill="#7a4a26"/><path d="M20 34 q-4 10 4 14 M80 34 q4 10 -4 14" stroke="#3bb273" stroke-width="4" fill="none"/>'},
  {id:'plante',s:'maison',slot:'aq1',for:['poisson'],n:'Une plante aquatique',p:40,v:'<path d="M30 98 q-14 -30 4 -50 q-14 -20 2 -40 M50 98 q8 -34 -4 -56 q10 -20 0 -36 M70 98 q14 -24 2 -44" stroke="#2f9e5f" stroke-width="8" fill="none" stroke-linecap="round"/>'},
  {id:'coquillage',s:'maison',slot:'aq2',for:['poisson'],n:'Un coquillage',p:30,v:'<path d="M50 88 L14 46 q36 -40 72 0z" fill="#ffb4c6"/><path d="M50 88 L30 40 M50 88 V36 M50 88 L70 40" stroke="#f08aa6" stroke-width="4"/>'},
  {id:'coffre',s:'maison',slot:'aq3',for:['poisson'],n:'Un coffre au trésor',p:80,v:'<rect x="12" y="44" width="76" height="44" rx="4" fill="#a86d37"/><path d="M12 46 q38 -36 76 0z" fill="#c9884a"/><rect x="12" y="52" width="76" height="6" fill="#ffc93c"/><rect x="44" y="52" width="12" height="16" rx="2" fill="#ffc93c"/><circle cx="30" cy="40" r="4" fill="#ffe08a"/><circle cx="66" cy="38" r="4" fill="#ffe08a"/>'},
@@ -864,6 +886,7 @@ const ANIMALS=[
  {id:'panthere',n:'panthère noire',p:250,vb:'118 56 176 180'},
  {id:'croco',n:'crocodile',p:300,vb:'140 90 160 145'},
  {id:'dino',n:'dinosaure',p:400,vb:'130 80 170 155'},
+ {id:'aigle',n:'aigle',p:350,vb:'110 60 180 175'},
  {id:'dragon',n:'dragon',p:500,vb:'100 60 200 175'}];
 const DEFA={tete:'translate(168 56) scale(.64)',yeux:'translate(165 110) scale(.7)',cou:'translate(175 150) scale(.5)',dos:'translate(152 146) scale(.96)',m:[200,150]};
 const ANCH={
@@ -872,6 +895,7 @@ const ANCH={
  croco:{tete:'translate(175 70) scale(.5)',yeux:'translate(160.9 92.5) scale(.78)',cou:'translate(175 156) scale(.5)',m:[200,160]},
  dino:{yeux:'translate(165 106.5) scale(.7)',m:[200,152]},
  dragon:{},
+ aigle:{tete:'translate(170 52) scale(.6)',yeux:'translate(165 106.5) scale(.7)',m:[200,152]},
  poisson:{tete:'translate(182 114) scale(.36)',yeux:'translate(176 146) scale(.48)',cou:'translate(187 168) scale(.26)',dos:'translate(178 140) scale(.44)',m:[200,176]}};
 const anchor=a=>Object.assign({},DEFA,ANCH[a]||{});
 const SLOTS={niche:'translate(4 100) scale(1.28)',arbre:'translate(272 52) scale(1.74)',jouet:'translate(262 186) scale(.46)',repas:'translate(104 194) scale(.4)',
@@ -952,6 +976,17 @@ const DRAW={
   <circle cx="200" cy="132" r="40" fill="${F}"/><path d="M194 94 l6 -8 6 8z" fill="${W}"/><ellipse cx="200" cy="150" rx="22" ry="14" fill="#b48be6"/>
   <circle cx="194" cy="146" r="2.2" fill="#4a2a80"/><circle cx="206" cy="146" r="2.2" fill="#4a2a80"/><path d="M190 154 q10 7 20 0" stroke="#4a2a80" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M193 155 l2 4 2 -3" stroke="#fff" stroke-width="2" fill="none"/>
   ${eyesSvg(184,216,128,8,9.5,'#2b1d14',eat)}${tongue([200,150],eat)}${cheeks(146)}`},
+ aigle(a,it,eat){const Br='#7a4a26',L='#a8703f',W='#ffffff',Y='#ffc93c',G='#dcd5ca';
+  return `<path class="tail" d="M214 216 l34 -2 -10 -6 14 -6 -36 2z" fill="#5c3518"/>
+  <path d="M168 178 q-40 -8 -48 26 q12 -6 18 2 q8 -8 14 2 q8 -6 16 4z" fill="${Br}"/><path d="M150 188 l-6 12 M160 186 l-4 12" stroke="${L}" stroke-width="3"/>
+  <path d="M232 178 q40 -8 48 26 q-12 -6 -18 2 q-8 -8 -14 2 q-8 -6 -16 4z" fill="${Br}"/><path d="M250 188 l6 12 M240 186 l4 12" stroke="${L}" stroke-width="3"/>${it('dos')}
+  <ellipse cx="200" cy="196" rx="36" ry="32" fill="${Br}"/><ellipse cx="200" cy="205" rx="20" ry="20" fill="${L}"/><path d="M192 198 l4 4 4 -4 M200 206 l4 4 4 -4 M190 210 l4 4 4 -4" stroke="#8a5a2b" stroke-width="2" fill="none"/>
+  <rect x="183" y="214" width="6" height="10" fill="${Y}"/><rect x="211" y="214" width="6" height="10" fill="${Y}"/>
+  <path d="M186 224 l-7 5 M186 224 v7 M186 224 l7 5 M214 224 l-7 5 M214 224 v7 M214 224 l7 5" stroke="${Y}" stroke-width="3" stroke-linecap="round"/>
+  <path d="M184 98 l6 -14 5 11 5 -14 5 14 5 -11 6 14z" fill="${W}" stroke="${G}" stroke-width="2"/>
+  <circle cx="200" cy="130" r="38" fill="${W}" stroke="${G}" stroke-width="2"/>${cheeks(142)}
+  ${eyesSvg(184,216,124,7,8.5,'#3b2a20',eat)}
+  <path d="M188 138 q12 -9 24 0 q0 14 -9 22 q-3 2 -6 0 q-9 -8 -9 -22z" fill="${Y}"/><path d="M196 156 q4 4 8 0" stroke="#d99a1d" stroke-width="2" fill="none"/><circle cx="195" cy="142" r="1.6" fill="#b37a12"/><circle cx="205" cy="142" r="1.6" fill="#b37a12"/>${tongue([200,152],eat)}`},
  poisson(a,it,eat){const O='#ff9f43',D='#e8742a',Y='#ffd08a';
   return `<circle cx="200" cy="166" r="62" fill="#bfe6ff" fill-opacity=".45" stroke="#cfeeff" stroke-width="4"/><path d="M150 132 q50 -14 100 0 q4 10 0 4 q-50 -12 -100 0 q-4 6 0 -4z" fill="#9ad4ff" opacity=".6"/>
   <ellipse cx="200" cy="214" rx="44" ry="10" fill="#f3d9a4"/><ellipse cx="200" cy="106" rx="34" ry="6" fill="none" stroke="#cfeeff" stroke-width="4"/>
@@ -1061,7 +1096,7 @@ function badgePage(){show('badges');const b=st.get('badges',{}),got=BADGES.filte
 
 /* parent */
 function parentPage(){show('parent');$('#wordsIn').value=(st.get('mots',[])||[]).join('\n');$('#saveMsg').textContent='';
-  const g=gifts();$('#s1').value=g.s1;$('#s2').value=g.s2;$('#e1').value=g.e1;$('#e2').value=g.e2;$('#g1').value=g.g1;$('#g2').value=g.g2;$('#giftMsg').textContent='';paintArchive();bonusTxt();paintCloud();paintTire();if(cloudLast==='')cloudStatus(sess()?'busy':'none')}
+  const g=gifts();$('#s1').value=g.s1;$('#s2').value=g.s2;$('#e1').value=g.e1;$('#e2').value=g.e2;$('#g1').value=g.g1;$('#g2').value=g.g2;$('#giftMsg').textContent='';paintArchive();bonusTxt();paintCloud();paintTire();paintTime();if(cloudLast==='')cloudStatus(sess()?'busy':'none')}
 function paintArchive(){const a=archive(),ks=Object.keys(a).sort().reverse(),j=st.get('jours',{});
   $('#archive').innerHTML=ks.length?ks.map(k=>{const wk=[...Array(7)].map((_,i)=>{const d=parse(k);return key(new Date(d.getFullYear(),d.getMonth(),d.getDate()+i))});const p=wk.reduce((s,x)=>s+dayPts(x),0);
     return `<div class="wk"><div><b>Semaine du ${esc(fmtD(k))}${k===monKey?' (en cours)':''}</b> · ${p} étoiles<small>${a[k].map(esc).join(', ')}</small></div><button class="btn sm alt" data-rev="${k}">Réviser</button></div>`}).join(''):'<p class="muted">Pas encore de mots enregistrés.</p>'}
@@ -1147,6 +1182,34 @@ function tMove(sign){const a=Math.round(parseFloat(String($('#tAmt').value).repl
   addOp({t:sign<0?'retrait':'ajout',eur:a,note:$('#tNote').value.trim().slice(0,60)});$('#tAmt').value='';$('#tNote').value='';$('#tMsg').textContent=sign<0?fmtE(a)+' retirés.':fmtE(a)+' ajoutés.';refreshPig()}
 $('#tOut').addEventListener('click',()=>tMove(-1));$('#tIn').addEventListener('click',()=>tMove(1));
 
+/* durée d'utilisation */
+const tCfg=()=>Object.assign({on:false,min:15},st.get('ecranCfg',{}));
+const tUse=()=>{let u;try{u=JSON.parse(localStorage.getItem('dictee__ecran')||'null')}catch(e){}if(!u||u.d!==today)u={d:today,s:0,x:0};return u};
+const tSave=u=>{try{localStorage.setItem('dictee__ecran',JSON.stringify(u))}catch(e){}};
+const tLimit=u=>(tCfg().min+(u.x||0))*60;
+let tWarned=false;
+function tOver(){const c=tCfg();if(!c.on)return false;const u=tUse();return u.s>=tLimit(u)}
+function tCheck(){const blk=tOver()&&$('#parent').classList.contains('hidden')&&$('#lock').classList.contains('hidden');
+  if(blk&&!$('#game').classList.contains('hidden')){if(G)clearTimeout(G.t);G=null;showKb(false);home();return}
+  if(blk&&dancing){dancing=null;stopSong()}
+  $('#timeUp').classList.toggle('hidden',!blk);
+  const c=tCfg(),u=tUse(),left=Math.max(0,Math.ceil((tLimit(u)-u.s)/60)),tl=$('#timeLeft');
+  if(tl){tl.classList.toggle('hidden',!c.on);tl.textContent=left>0?`Temps de jeu aujourd'hui : encore ${left} minute${left>1?'s':''}.`:'Plus de temps de jeu aujourd\'hui.'}}
+let tTick=0;
+setInterval(()=>{const c=tCfg();if(!c.on||document.visibilityState!=='visible')return;
+  if(!$('#parent').classList.contains('hidden')||!$('#lock').classList.contains('hidden')){tCheck();return}
+  const u=tUse();if(u.s>=tLimit(u)){tCheck();return}u.s++;if(++tTick%5===0||u.s>=tLimit(u))tSave(u);else tSave(u);
+  const left=tLimit(u)-u.s;if(left===60&&!tWarned){tWarned=true;toast(giftSvg('#ffb703'),'Encore 1 minute !','Termine ton mot, c\'est bientôt la pause.')}
+  if(left%30===0||left<=0)tCheck()},1000);
+$('#tuParent').addEventListener('click',()=>{askPin();tCheck()});
+function paintTime(){const c=tCfg(),u=tUse();$('#tTog').setAttribute('aria-checked',c.on?'true':'false');$('#tOptsBox').classList.toggle('hidden',!c.on);
+  $('#tOpts').innerHTML=[5,10,15,20,30].map(m=>`<button class="chip${c.min===m?' on':''}" data-tmin="${m}">${m} min</button>`).join('');
+  const used=Math.floor(u.s/60);$('#tUsed').textContent=`Aujourd'hui : ${used} min utilisée${used>1?'s':''} sur ${c.min+(u.x||0)} min.`}
+$('#tTog').addEventListener('click',()=>{const c=tCfg();c.on=!c.on;st.set('ecranCfg',c);paintTime();tCheck()});
+$('#tOpts').addEventListener('click',e=>{const b=e.target.closest('[data-tmin]');if(!b)return;const c=tCfg();c.min=+b.dataset.tmin;st.set('ecranCfg',c);paintTime();tCheck()});
+$('#tPlus').addEventListener('click',()=>{const u=tUse();u.x=(u.x||0)+5;tSave(u);tWarned=false;paintTime();tCheck()});
+$('#tZero').addEventListener('click',()=>{tSave({d:today,s:0,x:0});tWarned=false;paintTime();tCheck()});
+
 /* sauvegarde en ligne (Supabase) */
 const SB_URL='https://ovinprmtvcgruulxvunq.supabase.co',SB_KEY='sb_publishable_3eWx5gt-g7p5_Y_BnJrI8g_db6GsDoM',SB_T='mots_sauvegarde';
 const sess=()=>{try{return JSON.parse(localStorage.getItem('dictee__sess')||'null')}catch(e){return null}};
@@ -1154,7 +1217,7 @@ const setSess=x=>{try{x?localStorage.setItem('dictee__sess',JSON.stringify(x)):l
 const majL=()=>+(localStorage.getItem('dictee__maj')||0);
 let cloudTimer=null,cloudBusy=false,cloudLast='';
 function cloudStatus(kind,txt){cloudLast=kind;const t=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-  const m={ok:'Sauvegardé en ligne à '+t,busy:'Sauvegarde en cours…',off:'Pas de connexion : ce sera envoyé dès que possible.',none:'Sauvegarde en ligne non activée (onglet Parent).',err:txt||'Problème de sauvegarde en ligne.'}[kind];
+  const m={ok:'Sauvegardé en ligne à '+t,busy:'Sauvegarde en cours…',off:'Pas de connexion : ce sera envoyé dès que possible.',none:'Sauvegarde en ligne non activée : crée ton compte parent dans l\'onglet Parent.',err:txt||'Problème de sauvegarde en ligne.'}[kind];
   const a=$('#cloudStat');if(a){a.textContent=m;a.style.color=kind==='ok'?'':'var(--orange)'}const h=$('#homeCloud');if(h)h.textContent=m}
 async function sbAuth(grant,body){const r=await fetch(SB_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||j.msg||j.message||('Erreur '+r.status));
@@ -1176,9 +1239,29 @@ async function cloudSync(){const s0=sess();if(!s0){cloudStatus('none');return}if
     if(!cloud||majL()>(cloud.majAt||0))await cloudPush();else cloudStatus('ok')}
   catch(e){cloudStatus(navigator.onLine===false||e instanceof TypeError?'off':'err','Problème de sauvegarde en ligne ('+e.message+').')}finally{cloudBusy=false}}
 function paintCloud(){const s=sess();$('#cloudOut').classList.toggle('hidden',!!s);$('#cloudIn').classList.toggle('hidden',!s);if(s)$('#cWho').textContent=s.email||''}
+const APP_URL='https://bananaspeak-commits.github.io/mots-leopard/';
+let cMode='login';
+function setCMode(m){cMode=m;$('#cModeL').classList.toggle('on',m==='login');$('#cModeS').classList.toggle('on',m==='signup');$('#cPass2Row').classList.toggle('hidden',m!=='signup');$('#cSignHelp').classList.toggle('hidden',m!=='signup');$('#cLogin').textContent=m==='signup'?'Créer mon compte':'Se connecter';$('#cPass').autocomplete=m==='signup'?'new-password':'current-password'}
+$('#cModeL').addEventListener('click',()=>setCMode('login'));$('#cModeS').addEventListener('click',()=>setCMode('signup'));
+function sessFrom(j){const x={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user&&j.user.id,email:j.user&&j.user.email};setSess(x);return x}
+async function sbSignup(email,password){const r=await fetch(SB_URL+'/auth/v1/signup?redirect_to='+encodeURIComponent(APP_URL),{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+  const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.msg||j.error_description||j.message||('Erreur '+r.status));e.code=j.error_code||j.code;throw e}return j}
 $('#cLogin').addEventListener('click',async()=>{const e=$('#cEmail').value.trim(),p=$('#cPass').value;if(!e||!p){cloudStatus('err','Entre ton e-mail et ton mot de passe.');return}
-  $('#cLogin').disabled=true;cloudStatus('busy');try{await sbAuth('password',{email:e,password:p});$('#cPass').value='';paintCloud();await cloudSync()}
-  catch(err){cloudStatus('err',/invalid/i.test(err.message)?'E-mail ou mot de passe incorrect.':'Connexion impossible : '+err.message)}finally{$('#cLogin').disabled=false}});
+  if(cMode==='signup'){if(p.length<6){cloudStatus('err','Le mot de passe doit faire au moins 6 caractères.');return}if(p!==$('#cPass2').value){cloudStatus('err','Les deux mots de passe sont différents.');return}}
+  $('#cLogin').disabled=true;cloudStatus('busy');
+  try{if(cMode==='signup'){const j=await sbSignup(e,p);
+      if(j.access_token){sessFrom(j);$('#cPass').value='';$('#cPass2').value='';paintCloud();await cloudSync()}
+      else if(j.user&&Array.isArray(j.user.identities)&&!j.user.identities.length||Array.isArray(j.identities)&&!j.identities.length){cloudStatus('err','Ce compte existe déjà : choisis « J\'ai déjà un compte ».');setCMode('login')}
+      else{$('#cPass2').value='';setCMode('login');cloudStatus('err','Compte créé ! Ouvre l\'e-mail de confirmation (regarde aussi dans les indésirables), clique sur le lien, puis reviens ici et touche « Se connecter ».')}}
+    else{await sbAuth('password',{email:e,password:p});$('#cPass').value='';paintCloud();await cloudSync()}}
+  catch(err){const m=err.message||'';cloudStatus('err',err.code==='over_email_send_rate_limit'||/rate limit/i.test(m)?'Beaucoup d\'inscriptions en ce moment : réessaie dans une heure.':/already|registered/i.test(m)?'Ce compte existe déjà : connecte-toi.':/not confirmed/i.test(m)?'Confirme d\'abord ton adresse : clique sur le lien reçu par e-mail (regarde aussi dans les indésirables).':/invalid/i.test(m)?'E-mail ou mot de passe incorrect.':/weak|password/i.test(m)?'Mot de passe trop simple : choisis-en un plus long.':'Problème : '+m)}
+  finally{$('#cLogin').disabled=false}});
+/* retour du lien de confirmation reçu par e-mail */
+(async()=>{const h=location.hash||'';if(!/access_token=|error_description=/.test(h))return;const q=new URLSearchParams(h.slice(1));try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(q.get('error_description')){toast(giftSvg('#e5484d'),'Lien expiré ou déjà utilisé','Connecte-toi dans l\'onglet Parent.');return}
+  try{const at=q.get('access_token');const r=await fetch(SB_URL+'/auth/v1/user',{headers:{apikey:SB_KEY,Authorization:'Bearer '+at}});const u=await r.json();
+    sessFrom({access_token:at,refresh_token:q.get('refresh_token'),expires_in:+q.get('expires_in')||3600,user:u});paintCloud();await cloudSync();
+    toast(giftSvg('#06d6a0'),'Compte confirmé !','Sur iPhone, ouvre l\'appli depuis son icône et connecte-toi dans l\'onglet Parent.')}catch(e){}})();
 $('#cSync').addEventListener('click',cloudSync);
 $('#cLogout').addEventListener('click',()=>{setSess(null);localStorage.removeItem('dictee__uid');paintCloud();cloudStatus('none')});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&cloudTimer){clearTimeout(cloudTimer);cloudTimer=null;cloudPush(true)}else if(document.visibilityState==='visible')cloudSync()});
