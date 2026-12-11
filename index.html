@@ -210,8 +210,8 @@ h3{font-size:20px;margin:0 0 6px;line-height:1.15}
     <h2 id="leoName" style="margin-top:16px">Mon bébé animal</h2>
     <p class="muted" id="leoStage"></p>
     <svg class="scene" id="scene" viewBox="0 0 400 260" role="img" aria-label="Mes animaux"></svg>
-    <div class="wallet"><svg class="star" viewBox="0 0 24 24" style="width:30px;height:30px"><path fill="#ffc93c" d="M12 2l3 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.6 5.6 21.2l1.6-7.1L1.8 9.3 9 8.6z"/></svg><b id="wallet">0</b><span>étoiles à dépenser</span></div>
-    <p class="muted" style="text-align:center">Acheter au magasin ne fait pas reculer la frise des cadeaux.</p>
+    <div class="wallet"><svg class="star" style="width:30px;height:30px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc93c" stroke="#c99a1d" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#c99a1d" stroke-width="1.5"/><path d="M12 8.5v7M10 10h3a1.5 1.5 0 0 1 0 3h-2a1.5 1.5 0 0 0 0 3h3" stroke="#c99a1d" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg><b id="wallet">0</b><span>pièces à dépenser</span></div>
+    <p class="muted" style="text-align:center">1 étoile gagnée = 1 pièce. Acheter au magasin ne fait pas reculer la frise des cadeaux.</p>
     <div class="shops" id="shops"></div>
     <div class="items" id="items"></div>
   </div>
@@ -342,9 +342,9 @@ table.lv{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
       <p class="ok-msg" id="cloudStat" aria-live="polite" style="margin-top:10px"></p>
     </div>
     <div class="card">
-      <h3>Étoiles bonus</h3>
-      <p class="muted">Pour tester les magasins ou offrir un bonus. Ces étoiles se dépensent au magasin, mais ne comptent ni sur la frise des cadeaux, ni pour les badges, ni pour faire grandir le léopard.</p>
-      <div class="row"><button class="btn sun" id="bonus100">+100 étoiles</button><button class="btn alt" id="bonus0">Retirer le bonus</button><span id="bonusMsg" class="ok-msg"></span></div>
+      <h3>Pièces bonus</h3>
+      <p class="muted">Chaque étoile gagnée donne 1 pièce à dépenser dans les magasins des animaux. Ici, tu peux offrir ou retirer des pièces : elles ne comptent ni sur la frise des cadeaux, ni pour les badges.</p>
+      <div class="row"><button class="btn sun" id="bonus100">+100 pièces</button><button class="btn alt" id="bonus0">−100 pièces</button><span id="bonusMsg" class="ok-msg"></span></div>
     </div>
     <div class="card">
       <h3>Sauvegarde</h3>
@@ -461,6 +461,7 @@ const FLASH=[6,5,5,4,4,3,3];
 const OK=['Bravo !','Super !','Génial !','Trop fort !','Bien joué !','Parfait !','Champion !','Excellent !'];
 const OOPS=['Presque ! Essaie une autre lettre.','Pas grave, on réessaie !','Tu y es presque !','Regarde bien, tu peux le faire.'];
 const STARP='<path fill="#ffc93c" d="M12 2l3 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.6 5.6 21.2l1.6-7.1L1.8 9.3 9 8.6z"/>';
+const COIN='<svg class="star" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc93c" stroke="#c99a1d" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#c99a1d" stroke-width="1.5"/><path d="M12 8.5v7M10 10h3a1.5 1.5 0 0 1 0 3h-2a1.5 1.5 0 0 0 0 3h3" stroke="#c99a1d" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>';
 const STAR='<svg class="star" viewBox="0 0 24 24">'+STARP+'</svg>';
 const SPK='<svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4zm12.5 3a4.5 4.5 0 0 0-2-3.7v7.4a4.5 4.5 0 0 0 2-3.7zM14.5 4v2.1a7 7 0 0 1 0 11.8V20a9 9 0 0 0 0-16z"/></svg>';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -475,7 +476,7 @@ const mem={};
 const st={get(k,d){try{const v=localStorage.getItem('dictee_'+k);if(v!=null){const x=JSON.parse(v);if(x!==null)return x}}catch(e){}return k in mem&&mem[k]!==null?mem[k]:d},
   set(k,v){mem[k]=v;try{localStorage.setItem('dictee_'+k,JSON.stringify(v))}catch(e){}if(!booting&&!applying&&KEYS.includes(k)){try{localStorage.setItem('dictee__maj',String(Date.now()))}catch(e){}if(typeof cloudLater==='function')cloudLater()}}};
 let booting=true,applying=false;
-const KEYS=['mots','date','semaines','jours','depense','objets','equipe','leo','badges','flags','cadeaux','adj','stats','bonus','pin','animaux','animal','noms','tirelire','ecranCfg'];
+const KEYS=['mots','date','semaines','jours','depense','objets','equipe','leo','badges','flags','cadeaux','adj','stats','bonus','pin','animaux','animal','noms','tirelire','ecranCfg','pieces'];
 
 /* dates */
 const pad=n=>String(n).padStart(2,'0');
@@ -512,7 +513,9 @@ const GKEYS=['trous','melange','eclair','bon','dictee'];
 const dayPts=k=>{const d=st.get('jours',{})[k]||{};let s=0;for(const g in d)if(g[0]!=='_')s+=d[g]||0;return s};
 const weekPts=()=>weekKeys.reduce((s,k)=>s+dayPts(k),0);
 const allPts=()=>{const j=st.get('jours',{});let s=0;for(const k in j)s+=dayPts(k);return s};
-const wallet=()=>Math.max(0,allPts()+st.get('bonus',0)-st.get('depense',0));
+const wallet=()=>Math.max(0,+st.get('pieces',0)||0);
+const addPieces=n=>st.set('pieces',Math.max(0,wallet()+n));
+if(!st.get('v5',false)){if(st.get('pieces',null)===null){const old=allPts()+st.get('bonus',0)-st.get('depense',0);st.set('pieces',Math.max(0,old,dayPts(today)))}st.set('v5',true)}
 const dayMax=()=>Math.min(words().length,30)*5;
 
 /* badges */
@@ -710,7 +713,7 @@ function gainPoints(){
   G.got++;const pts=Math.min(G.got,G.uniq),j=st.get('jours',{}),d=j[today]||{},old=d[G.kind]||0;
   if(pts<=old)return false;
   const wasZero=dayPts(today)===0,g=gifts(),before=weekPts();
-  d[G.kind]=pts;j[today]=d;st.set('jours',j);G.gain++;
+  d[G.kind]=pts;j[today]=d;st.set('jours',j);G.gain++;addPieces(pts-old);
   const after=weekPts();
   if(before<g.s1&&after>=g.s1){award('cadeau1');toast(giftSvg('#06d6a0'),'Palier 1 atteint !','Tu as gagné '+fmtE(g.e1)+' cette semaine !')}
   if(before<g.s2&&after>=g.s2){award('cadeau2');toast(giftSvg('#ff006e'),'Palier 2 atteint !','Tu as gagné '+fmtE(g.e2)+' cette semaine !')}
@@ -747,7 +750,7 @@ function finish(){clearTimeout(G.t);
   show('end');const n=G.gain;
   $('#endStars').innerHTML=[...Array(Math.min(n,20))].map((_,i)=>`<span class="pop" style="animation-delay:${i*.08}s">${STAR}</span>`).join('');
   $('#endTitle').textContent=G.err===0?'Sans faute !':pick(['Bravo !','Super travail !','Tu as réussi !']);
-  $('#endMsg').textContent=n>0?`+${n} étoile${n>1?'s':''} ! `+(G.err===0?'Tous les mots du premier coup.':'Chaque essai t\'aide à retenir les mots.'):'Tu as déjà toutes tes étoiles pour ce jeu aujourd\'hui. Essaie un autre jeu !';
+  $('#endMsg').textContent=n>0?`+${n} étoile${n>1?'s':''} = +${n} pièce${n>1?'s':''} ! `+(G.err===0?'Tous les mots du premier coup.':'Chaque essai t\'aide à retenir les mots.'):'Tu as déjà toutes tes étoiles pour ce jeu aujourd\'hui. Essaie un autre jeu !';
   $('#endBadges').innerHTML=sessionBadges.map(b=>`<div>${medal(b,true)}${esc(b.n)}</div>`).join('')}
 
 /* clics dans les jeux */
@@ -1043,21 +1046,21 @@ function stopSong(){if(songOut){try{songOut.disconnect()}catch(e){}songOut=null}
 function shopPage(){show('shop');paintShop()}
 function paintScene(){$('#scene').innerHTML=sceneSvg();const st_=growth(),nx=STAGES[st_+1];
   $('#leoName').textContent=leoName();$('#leoStage').textContent=STAGES[st_].n+' '+AN(cur()).n+(nx?` · encore ${nx.min-allPts()} étoiles gagnées pour grandir`:' · il a fini de grandir !')}
-const buyBtn=(id,p,w,label)=>pend===id?`<button class="btn sm sun" data-buy="${id}">Oui, ${label==='Lui donner'?'lui donner':label==='Adopter'?'adopter':'acheter'} !</button>`:`<button class="btn sm" data-ask="${id}"${w<p?' disabled':''}>${w<p?'Encore '+(p-w)+' étoiles':label}</button>`;
+const buyBtn=(id,p,w,label)=>pend===id?`<button class="btn sm sun" data-buy="${id}">Oui, ${label==='Lui donner'?'lui donner':label==='Adopter'?'adopter':'acheter'} !</button>`:`<button class="btn sm" data-ask="${id}"${w<p?' disabled':''}>${w<p?'Encore '+(p-w)+' pièces':label}</button>`;
 function paintShop(){paintScene();$('#wallet').textContent=wallet();
   $('#shops').innerHTML=SHOPS.map(([k,n,c])=>`<button class="shopb${shopTab===k?' on':''}" data-shop="${k}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 16 L8 6 h24 l4 10z" fill="${c}"/><path d="M4 16 q4 5 8 0 q4 5 8 0 q4 5 8 0 q4 5 8 0" fill="#fff" stroke="${c}" stroke-width="2"/><rect x="7" y="19" width="26" height="17" fill="#fff" stroke="${c}" stroke-width="2"/><rect x="16" y="24" width="8" height="12" fill="${c}"/></svg>${n}</button>`).join('');
   const box=$('#items'),own=st.get('objets',[]),a=cur(),eq=eqOf(a),w=wallet(),mine=owned();
   if(shopTab==='animaux'){box.innerHTML=ANIMALS.map(x=>{const o=mine.includes(x.id),on=x.id===a;
     const btn=on?'<span class="price" style="color:var(--green)">Avec moi !</span>':o?`<button class="btn sm" data-pick="${x.id}">Jouer avec</button>`:buyBtn(x.id,x.p,w,'Adopter');
-    return `<div class="item${o?' own':''}${on?' wear':''}">${iconSvg(x.id)}<b>${o?esc(animalName(x.id)):'Bébé '+esc(x.n)}</b>${o?'':`<span class="price">${STAR} ${x.p}</span>`}${btn}</div>`}).join('');
+    return `<div class="item${o?' own':''}${on?' wear':''}">${iconSvg(x.id)}<b>${o?esc(animalName(x.id)):'Bébé '+esc(x.n)}</b>${o?'':`<span class="price">${COIN} ${x.p}</span>`}${btn}</div>`}).join('');
     box.insertAdjacentHTML('afterbegin',`<p class="muted" style="grid-column:1/-1;margin:0">Adopte d'autres bébés animaux avec tes étoiles. Chacun a sa nourriture et sa maison ; les habits, les jouets et la musique sont pour tous.</p>`);return}
   if(shopTab==='look'){const L=leoLook(),nm=st.get('noms',{})[a]||'';box.innerHTML=`<div class="card" style="grid-column:1/-1;margin:0"><h3>Mon ${esc(AN(a).n)} (gratuit)</h3><label for="leoNom"><b>Son prénom</b></label><div class="row" style="margin-top:4px"><input class="inp" id="leoNom" maxlength="20" value="${esc(nm)}" placeholder="ex. Tigrou" style="flex:1"><button class="btn sm" id="leoNomOk">OK</button></div>${a==='leopard'?`<b style="display:block;margin-top:14px">Son pelage</b><div class="row">${['classique','dore','neige'].map(f=>`<button class="chip${L.fur===f?' on':''}" data-fur="${f}"><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:${FURS[f][0]};border:3px solid ${FURS[f][2]};vertical-align:-3px;margin-right:6px"></span>${FURN[f]}</button>`).join('')}</div>`:''}<p class="muted">Tous tes animaux grandissent avec les étoiles gagnées : bébé, petit, jeune, puis adulte.</p></div>`;return}
   if(shopTab==='musique'){box.innerHTML=SONGS.map(S=>{const o=own.includes(S.id);
     const btn=o?`<button class="btn sm sun" data-play="${S.id}">Faire danser</button>`:buyBtn(S.id,S.p,w,'Acheter');
-    return `<div class="item${o?' own':''}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="#7c4dcc"/><circle cx="50" cy="50" r="14" fill="#fff"/><circle cx="50" cy="50" r="4" fill="#7c4dcc"/><path d="M50 14 a36 36 0 0 1 32 20" stroke="#fff" stroke-opacity=".4" stroke-width="4" fill="none"/></svg><b>${esc(S.n)}</b><span class="muted" style="margin:0">${esc(S.style)}</span><span class="price">${o?'À moi !':STAR+' '+S.p}</span>${o?'':`<button class="btn sm alt" data-prev="${S.id}">Écouter 3 s</button>`}${btn}</div>`}).join('');return}
+    return `<div class="item${o?' own':''}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="#7c4dcc"/><circle cx="50" cy="50" r="14" fill="#fff"/><circle cx="50" cy="50" r="4" fill="#7c4dcc"/><path d="M50 14 a36 36 0 0 1 32 20" stroke="#fff" stroke-opacity=".4" stroke-width="4" fill="none"/></svg><b>${esc(S.n)}</b><span class="muted" style="margin:0">${esc(S.style)}</span><span class="price">${o?'À moi !':COIN+' '+S.p}</span>${o?'':`<button class="btn sm alt" data-prev="${S.id}">Écouter 3 s</button>`}${btn}</div>`}).join('');return}
   box.innerHTML=ITEMS.filter(i=>i.s===shopTab&&fits(i,a)).map(i=>{const o=!i.conso&&own.includes(i.id),on=eq[i.slot]===i.id;
     const btn=o?`<button class="btn sm ${on?'alt':''}" data-eq="${i.id}">${on?'Enlever':'Mettre'}</button>`:buyBtn(i.id,i.p,w,i.conso?'Lui donner':'Acheter');
-    return `<div class="item${o?' own':''}${on?' wear':''}"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><pattern id="meshI" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0 L10 10 M10 0 L0 10" stroke="#8a939e" stroke-width="1.2"/></pattern></defs>${i.v}</svg><b>${esc(i.n)}</b><span class="price">${o?'À moi !':STAR+' '+i.p}</span>${btn}</div>`}).join('');
+    return `<div class="item${o?' own':''}${on?' wear':''}"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><pattern id="meshI" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0 L10 10 M10 0 L0 10" stroke="#8a939e" stroke-width="1.2"/></pattern></defs>${i.v}</svg><b>${esc(i.n)}</b><span class="price">${o?'À moi !':COIN+' '+i.p}</span>${btn}</div>`}).join('');
   if(shopTab==='nourriture')box.insertAdjacentHTML('afterbegin',`<p class="muted" style="grid-column:1/-1;margin:0">Le menu de ton ${esc(AN(a).n)}. La nourriture se mange : on peut lui en redonner autant qu'on veut.</p>`);
   if(shopTab==='maison')box.insertAdjacentHTML('afterbegin',`<p class="muted" style="grid-column:1/-1;margin:0">${a==='poisson'?'De quoi décorer son bocal.':'La maison et les décors de ton '+esc(AN(a).n)+'.'}</p>`)}
 function eatAnim(i){eating=i;paintShop();$('#items').querySelectorAll('button').forEach(b=>b.disabled=true);
@@ -1079,9 +1082,9 @@ $('#items').addEventListener('click',e=>{const t=e.target.closest('button');if(!
     setTimeout(()=>{dancing=null;stopSong();if(!$('#shop').classList.contains('hidden')){paintShop()}evalOnce()},d*1000+150);return}
   if(t.dataset.buy){const id=t.dataset.buy;pend=null;
     const An=ANIMALS.find(x=>x.id===id);
-    if(An){if(wallet()<An.p||owned().includes(id))return paintShop();st.set('depense',st.get('depense',0)+An.p);const m=owned().slice();m.push(id);st.set('animaux',m);st.set('animal',id);ding(1);burst();paintShop();window.scrollTo({top:0,behavior:'smooth'});evalOnce();return}
+    if(An){if(wallet()<An.p||owned().includes(id))return paintShop();st.set('depense',st.get('depense',0)+An.p);addPieces(-An.p);const m=owned().slice();m.push(id);st.set('animaux',m);st.set('animal',id);ding(1);burst();paintShop();window.scrollTo({top:0,behavior:'smooth'});evalOnce();return}
     const i=ITEMS.find(x=>x.id===id)||SONGS.find(x=>x.id===id);if(!i||wallet()<i.p)return paintShop();
-    st.set('depense',st.get('depense',0)+i.p);
+    st.set('depense',st.get('depense',0)+i.p);addPieces(-i.p);
     if(i.conso){bump('repas');eatAnim(i);evalOnce();return}
     const own=st.get('objets',[]);if(!own.includes(i.id))own.push(i.id);st.set('objets',own);bump('achats');
     if(i.slot){const a=cur(),m=eqOf(a);m[i.slot]=i.id;setEq(a,m)}
@@ -1119,10 +1122,10 @@ function readBk(){const raw=$('#bkIn').value.replace(/\s+/g,'');const i=raw.inde
 $('#restoreBk').addEventListener('click',()=>{try{const o=readBk();const n=(o.jours?Object.keys(o.jours).length:0);$('#restoreYes').classList.remove('hidden');$('#bkMsg').textContent='Sauvegarde trouvée ('+n+' jour'+(n>1?'s':'')+' de jeu). Confirme pour remplacer.'}catch(e){$('#restoreYes').classList.add('hidden');$('#bkMsg').textContent='Ce texte n\'est pas une sauvegarde complète. Recopie-la en entier.'}});
 $('#restoreYes').addEventListener('click',()=>{try{const o=readBk();KEYS.forEach(k=>{if(o[k]!=null)st.set(k,o[k])});st.set('v2',true);st.set('v3',true);$('#restoreYes').classList.add('hidden');$('#bkIn').value='';parentPage();$('#bkMsg').textContent='Sauvegarde restaurée !';paintHeader()}catch(e){$('#bkMsg').textContent='Sauvegarde illisible.'}});
 $('#resetStars').addEventListener('click',()=>{$('#resetYes').classList.remove('hidden');$('#resetMsg').textContent='Sûr ? Les objets achetés sont gardés.'});
-$('#resetYes').addEventListener('click',()=>{st.set('jours',{});st.set('depense',0);$('#resetYes').classList.add('hidden');$('#resetMsg').textContent='Étoiles remises à zéro.';paintHeader()});
-function bonusTxt(){const b=st.get('bonus',0);$('#bonusMsg').textContent=b?'Bonus : '+b+' étoiles · à dépenser : '+wallet():''}
-$('#bonus100').addEventListener('click',()=>{st.set('bonus',st.get('bonus',0)+100);bonusTxt()});
-$('#bonus0').addEventListener('click',()=>{st.set('bonus',0);bonusTxt()});
+$('#resetYes').addEventListener('click',()=>{st.set('jours',{});st.set('depense',0);st.set('pieces',0);$('#resetYes').classList.add('hidden');$('#resetMsg').textContent='Étoiles remises à zéro.';paintHeader()});
+function bonusTxt(){$('#bonusMsg').textContent='Porte-monnaie : '+wallet()+' pièces'}
+$('#bonus100').addEventListener('click',()=>{st.set('bonus',st.get('bonus',0)+100);addPieces(100);bonusTxt()});
+$('#bonus0').addEventListener('click',()=>{addPieces(-100);bonusTxt()});
 /* code parent */
 let parentOpen=false,pinIn='',pinMode='check',pinFirst='',fqAns=0;
 const hashPin=p=>{let h=5381;for(const c of 'leo-'+p+'-dictee')h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36)};
