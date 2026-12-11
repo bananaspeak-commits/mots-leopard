@@ -472,7 +472,7 @@ const clean=s=>s.normalize('NFC').replace(/[’`]/g,"'").trim().replace(/\s+/g,'
 
 /* stockage */
 const mem={};
-const st={get(k,d){try{const v=localStorage.getItem('dictee_'+k);if(v!=null)return JSON.parse(v)}catch(e){}return k in mem?mem[k]:d},
+const st={get(k,d){try{const v=localStorage.getItem('dictee_'+k);if(v!=null){const x=JSON.parse(v);if(x!==null)return x}}catch(e){}return k in mem&&mem[k]!==null?mem[k]:d},
   set(k,v){mem[k]=v;try{localStorage.setItem('dictee_'+k,JSON.stringify(v))}catch(e){}if(!booting&&!applying&&KEYS.includes(k)){try{localStorage.setItem('dictee__maj',String(Date.now()))}catch(e){}if(typeof cloudLater==='function')cloudLater()}}};
 let booting=true,applying=false;
 const KEYS=['mots','date','semaines','jours','depense','objets','equipe','leo','badges','flags','cadeaux','adj','stats','bonus','pin','animaux','animal','noms','tirelire','ecranCfg'];
@@ -902,7 +902,7 @@ const SLOTS={niche:'translate(4 100) scale(1.28)',arbre:'translate(272 52) scale
   aq1:'translate(146 168) scale(.42)',aq2:'translate(220 204) scale(.2)',aq3:'translate(208 190) scale(.28)',aq4:'translate(172 140) scale(.56)'};
 const SHOPS=[['animaux','Mes animaux','#f2b84b'],['nourriture','Nourriture','#3bb273'],['jouets','Jouets','#ff7a59'],['habits','Habits','#e5484d'],['maison','Maison','#8a5a2b'],['musique','Musique','#7c4dcc'],['look','Son look','#c77dff']];
 const owned=()=>{const a=st.get('animaux',null);return a&&a.length?a:['leopard']};
-const cur=()=>{const c=st.get('animal','leopard');return owned().includes(c)?c:'leopard'};
+const cur=()=>{const c=st.get('animal','leopard');return owned().includes(c)&&ANIMALS.some(x=>x.id===c)?c:'leopard'};
 const AN=id=>ANIMALS.find(x=>x.id===id)||ANIMALS[0];
 const eqAll=()=>{const e=st.get('equipe',{});return e&&typeof e==='object'?e:{}};
 const eqOf=a=>Object.assign({},eqAll()[a]||{});
@@ -1224,8 +1224,8 @@ async function sbAuth(grant,body){const r=await fetch(SB_URL+'/auth/v1/token?gra
   const x={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user&&j.user.id,email:j.user&&j.user.email};setSess(x);return x}
 async function tok(){let s=sess();if(!s)throw new Error('none');if(Date.now()>s.exp-120000){s=await sbAuth('refresh_token',{refresh_token:s.rt})}return s}
 const H=s=>({apikey:SB_KEY,Authorization:'Bearer '+s.at,'Content-Type':'application/json'});
-function snapshot(){const o={};KEYS.forEach(k=>o[k]=st.get(k,null));o.majAt=majL();return o}
-function applyCloud(d){applying=true;try{KEYS.forEach(k=>{if(k in d)st.set(k,d[k])});st.set('v2',true);st.set('v3',true);localStorage.setItem('dictee__maj',String(d.majAt||Date.now()))}finally{applying=false}refreshView()}
+function snapshot(){const o={};KEYS.forEach(k=>{const v=st.get(k,null);if(v!==null)o[k]=v});o.majAt=majL();return o}
+function applyCloud(d){applying=true;try{KEYS.forEach(k=>{if(k in d&&d[k]!==null)st.set(k,d[k])});st.set('v2',true);st.set('v3',true);localStorage.setItem('dictee__maj',String(d.majAt||Date.now()))}finally{applying=false}refreshView()}
 function refreshView(){paintHeader();if(!$('#home').classList.contains('hidden'))home();else if(!$('#shop').classList.contains('hidden'))paintShop();else if(!$('#badges').classList.contains('hidden'))badgePage()}
 async function cloudPush(keep){const s0=sess();if(!s0)return;try{const s=await tok();
   const r=await fetch(SB_URL+'/rest/v1/'+SB_T+'?on_conflict=user_id',{method:'POST',keepalive:!!keep,headers:Object.assign(H(s),{Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({user_id:s.uid,data:snapshot(),updated_at:new Date().toISOString()})});
